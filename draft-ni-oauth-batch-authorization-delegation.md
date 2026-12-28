@@ -53,6 +53,8 @@ informative:
   I-D.ietf-wimse-wpt:
   I-D.ietf-wimse-http-signature:
   I-D.ietf-wimse-mutual-tls:
+  I-D.ietf-agentproto-usecases-requirements:
+  I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps:
   SSF:
     title: OpenID Shared Signals Framework Specification 1.0
     date: 2025-08
@@ -61,6 +63,18 @@ informative:
   A2A:
     title: "Agent2Agent (A2A) Protocol Specification (Release Candidate v1.0)"
     target: "https://github.com/a2aproject/A2A/blob/v1.0.0/docs/specification.md"
+  AUTOGEN:
+    title: "Magentic-One"
+    target: "https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/magentic-one.html"
+  LANGCHAIN:
+    title: "Build a personal assistant with subagents"
+    target: "https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant"
+  OPENAI-AGENTS:
+    title: "Agent orchestration"
+    target: "https://openai.github.io/openai-agents-python/multi_agent/"
+  KEYCARD:
+    title: "Announcing Keycard for Multi-Agent Apps"
+    target: "https://www.keycard.ai/blog/announcing-keycard-for-multi-agent-apps/"
 
 ...
 
@@ -73,27 +87,42 @@ This document describes a mechanism for Batch Authorization Delegation, which en
 
 # Introduction {#intro}
 
-Due to the rise of collaborative service ecosystems and AI Agents, resource access patterns are shifting from a traditional, linear, single client-server model to complex multi-entity orchestration. A task may consists of a batch of sub-tasks, which may require authorizations to different resources. Although a human user can request authorization for each resource, this work is usually carried out by a principal personal assistant AI Agent. While authorizing total privileges to the personal assistant agent is doable, it risks granting excessive privileges to it, thus oppose to the minimal privilege principle. On the other hand, if the principal agent request human authorization for every resource, it will reduce automated efficiency.
+With the emergence of collaborative service ecosystems and AI agents, resource access patterns are evolving from a client-server model towards multi-agent orchestration. An orchestrator may decompose a user task into multiple subtasks and delegate them to specialized sub-agents. This collaboration pattern is described in Section 4.2 Orchestrator and Agent Collaboration of {{I-D.ietf-agentproto-usecases-requirements}} and referred to as fan-out delegation in {{I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps}}. It is also widely supported by multi-agent frameworks and platforms, including Microsoft AutoGen {{AUTOGEN}}, LangChain {{LANGCHAIN}}, and OpenAI Agents SDK {{OPENAI-AGENTS}}.
 
-Therefore, the core challenge is to request access permissions to a batch of resources from the user at once, while precisely delegating fine-grained privileges to the respective sub-agent responsible for executing each sub-task.
+In such a scenario, an orchestrator coordinates multiple sub-agents, each of which may require different permissions to perform its assigned subtask. This raises the question of how to authorize multiple sub-agents in a single user interaction while ensuring that each sub-agent obtains only the permissions intended for it.
 
-Certain use cases include:
+## Motivating Use Cases
 
-**(1) China UnionPay APOP (Agentic Payment Open Protocol) Framework:** A central agent from China UnionPay coordinates with multiple bank-specific sub-agents to calculate the best user discounts. The central agent requests a one-time batch authorization for all linked accounts from the user, and precisely delegates privileges so that each sub-agent only receives query and payment access for its respective bank. This strictly preventa one bank from leaking or spying on another bank's account existence, financial balances, or transaction histories.
+**(1) Personal Assistance:**
+In the LangChain supervisor pattern {{LANGCHAIN}}, a personal assistant coordinates a calendar agent and an email agent to schedule a meeting and notify participants. The user may approve both operations together, granting the calendar agent permission only to create calendar events and the email agent permission only to send invitations.
 
-**(2) Office Agent Orchestration:** An office agent coordinates the generation of a market insight report slide by deploying three specialized sub-agents in parallel based on a one-time batch approval from the user. It strictly delegates privileges to each sub-agent: the finance sub-agent is granted access to internal financial records, the internet search sub-agent is completely barred from seeing any intranet data to prevent confidential leaks during web queries, and the slide generator sub-agent is authorized to generate and save the final presentation using the aggregated outputs. Without batch authorization, the workflow would stall whenever a sub-agent reaches its specific sub-task and attempts to request its required permission, such as fetching external web resources or requesting file-write permissions. Asynchronously prompting the user for these consents would inevitably cause task blockages and ruin the automated multi-agent experience, which is unacceptable.
+**(2) Customer Churn Analysis:**
+In the customer churn analysis example illustrated by Keycard {{KEYCARD}}, a personal assistant coordinates three specialized agents. The user may authorize access to multiple data sources in a single interaction, granting only the Product Analytics Agent access to Snowflake and only the Customer Health Agent access to HubSpot. The Churn Prediction Agent analyzes their outputs without direct access to either data source.
 
-While the existing OAuth 2.0 protocol and its extensions provide a foundation for authorization, they lack native support for efficient, secure delegation for a batch of coordinated tasks:
+**(3) Travel Planning:**
+As described in Section 4.2.3 of {{I-D.ietf-agentproto-usecases-requirements}}, a trip planning agent coordinates a flight agent and a hotel agent operated by different service providers. The user may authorize both agents in a single interaction, with the flight agent authorized only to book flights and the hotel agent authorized only to reserve accommodation.
 
-**(1) OAuth 2.0{{RFC6749}}:**  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-entity collaboration scenario, this requires each entity to independently initiate its own authorization flow. This results in multiple user interactions, introducing significant end-to-end latency and severe user fatigue.
+**(4) Payment Discount Optimization:** A central agent coordinates multiple bank-specific sub-agents to identify the best available discount for a payment. In a single interaction, the user may approve access for the agents of Bank A and Bank B while declining access for the agent of Bank C. Each approved sub-agent is authorized to query discount information only for the user's account at its respective bank.
 
-**(2) OAuth 2.0 Token Exchange{{RFC8693}}:** Token Exchange defines a delegation mechanism and introduces the `may_act` claim to authorize an actor to act on behalf of a subject. However, the `may_act` claim only determines who is authorized to act. It does not provide a way to link or specify which subset of permissions are being delegated to this actor.
+## Authorization Requirements
 
-**(3) OAuth 2.0 Rich Authorization Request (RAR) {{RFC9396}}:** RAR introduces a new parameter `authorization_details` to allow clients to express their fine-grained authorization requirements using the JSON structures. Such a parameter allows several fine-grained permissions to be included in a single authorization request, as well as the issued access token. However, RAR does not currently specify how these structured permissions can be partitioned and delegated to different actors during a subsequent token exchange.
+The above use cases illustrate the need for:
 
-In summary, the existing OAuth 2.0 protocol and its extensions lack a mechanism to express, partition, and delegate fine-grained structured permissions across multiple collaborating entities.
+**(1)Batch Authorization:**  Requesting permissions for multiple sub-agents together allows the user to review and approve all or a subset of the requested permissions in a single interaction, reducing user fatigue and interruptions during task execution.
 
-To bridge this gap, this document adds the delegation information directly to the multiple fine-grained permissions in the RAR. By extending the `authorization_details` with a `may_act` field, a client can request a comprehensive set of permissions, each of which specify which actor is authorized to exercise such privilege. The Authorization Server (AS) then responds this request with a Batch Token, which contains the above permissions and their corresponding designated actors. When an actor performs a token exchange using the Batch Token, the AS applies a downscoping strategy, filtering the permissions based on the consistency of the `may_act` field and actor's identity. This ensures a convenient authorization experience for the user while strictly enforcing the principle of minimal privilege across multiple collaborating entities.
+**(2)Permission Isolation:** Restricting each sub-agent to its designated permissions helps prevent excessive privileges and unintended access to resources associated with other sub-agents.
+
+## Limitations of Existing OAuth Mechanisms and Proposed Approach
+
+While the existing OAuth 2.0 protocol and its extensions provide a foundation for authorization, they do not define a standardized mechanism that satisfies both of the above requirements simultaneously.
+
+**(1) OAuth 2.0 {{RFC6749}}:**  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-agent collaboration scenario, if each sub-agent independently initiates its own authorization flow, this may result in repeated user interactions, increased end-to-end latency, user fatigue, and potential interruptions to task execution when the user is unavailable.
+
+**(2) OAuth 2.0 Token Exchange {{RFC8693}}:** Token Exchange defines a delegation mechanism and introduces the `may_act` claim to authorize an actor to act on behalf of a subject. However, the token-level `may_act` claim only determines who is authorized to act. It does not specify which subset of permissions is delegated to this actor. Consequently, the `may_act` claim alone is insufficient to enforce permission isolation among multiple delegates.
+
+**(3) OAuth 2.0 Rich Authorization Request (RAR) {{RFC9396}}:** RAR introduces the `authorization_details` parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.
+
+To bridge this gap, this document combines RAR and Token Exchange by introducing a `may_act` field within `each authorization**** details object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then responds this request with a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.
 
 
 # Conventions and Definitions
