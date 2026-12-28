@@ -152,7 +152,7 @@ This document specifies a mechanism combining OAuth RAR {{RFC9396}} and Token Ex
 
 The Leader-Client sends a rich authorization request with multiple authorization items to the AS. Each authorization item not only describes the required permission but also declares the Sub-Client to which the permission can be delegated to via designated actors. Upon user confirmation, the AS issues a Batch Token to the Leader-Client, which is associated with the authorization items confirmed by the user. The Leader-Client distributes the Batch Token to Sub-Clients.
 
-The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors associated with the Batch Token, and then filters out one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.
+The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors associated with the Batch Token, and then selects one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.
 
 Such a mechanism enables the Leader-Client to perform a one-time batch authorization as well as ensuring each Sub-Client obtains an access token containing only the permissions it requires, thereby realizing both efficiency and security.
 
@@ -198,7 +198,7 @@ Figure 1 shows the flow of Batch Authorization and Delegation. Note that a Leade
 
 *Figure 1: Batch Authorization and Delegation Flow*
 
-(1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in {{RFC9396}}, e.g., `type`, `actions`, `locations`, etc.) and a designated actor that uses the `may_act` field. to designate which Sub-Client is authorized for the permission.
+(1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in {{RFC9396}}, e.g., `type`, `actions`, `locations`, etc.) and a designated actor that uses a `may_act` field to designate which Sub-Client is authorized for the permission.
 
 (2) After receiving the rich authorization request, the AS presents all authorization items in the request to the user for consent.
 
@@ -268,7 +268,7 @@ Figure 2 shows an example of `authorization_details` containing the `may_act` fi
 *Figure 2: authorization_details with the `may_act` field*
 
 ### Requesting and Issuing a Batch Token
-The lead-client sends an authorization request that contains `authorization_details` with `may_act` fields to the AS. The AS MUST ask the user for consent to the requested authorization items. The general processing rules of the AS defined in {{RFC9396}} apply, with the following extensions:
+The Lead-Client sends an authorization request that contains `authorization_details` with `may_act` fields to the AS. The AS MUST ask the user for consent to the requested authorization items. The general processing rules of the AS defined in {{RFC9396}} apply, with the following extensions:
 
 * The AS MUST validate that the Sub-Client identified in the `may_act.sub` field is known. If the `may_act.aud` field is present, the AS MUST validate that the target AS is reachable and trusted according to local policies.
 
@@ -482,7 +482,7 @@ If the Sub-Client needs additional permissions to access a resource during task 
 
 # Derivative Scenarios
 
-UntThis section describes two deployment scenarios for Batch Authorization and Delegation, including:
+This section describes two deployment scenarios for Batch Authorization and Delegation, including:
 
 * Single-Domain Batch Authorization and Delegation: The user, Leader-Client, and Sub-Clients all reside within the same trust domain managed by a single AS.
 
