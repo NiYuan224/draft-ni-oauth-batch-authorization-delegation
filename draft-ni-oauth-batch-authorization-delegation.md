@@ -14,7 +14,6 @@ keyword:
   - Rich Authorization Request
   - Token Exchange
   - Identity Chaining
-  - Identity Assertion
   - Batch Authorization Delegation
 
 venue:
@@ -46,10 +45,9 @@ normative:
   RFC9068:
   RFC7662:
   RFC6750:
+  RFC10092:
 
 informative:
-  I-D.ietf-oauth-identity-chaining:
-  I-D.ietf-oauth-identity-assertion-authz-grant:
   I-D.ietf-wimse-wpt:
   I-D.ietf-wimse-http-signature:
   I-D.ietf-wimse-mutual-tls:
@@ -107,9 +105,9 @@ As described in Section 4.2.3 of {{I-D.ietf-agentproto-usecases-requirements}}, 
 
 The above use cases illustrate the need for:
 
-**(1)Batch Authorization:**  Requesting permissions for multiple sub-agents together allows the user to review and approve all or a subset of the requested permissions in a single interaction, reducing user fatigue and interruptions during task execution.
+**(1) Batch Authorization:**  Requesting permissions for multiple sub-agents together allows the user to review and approve all or a subset of the requested permissions in a single interaction, reducing user fatigue and interruptions during task execution.
 
-**(2)Permission Isolation:** Restricting each sub-agent to its designated permissions helps prevent excessive privileges and unintended access to resources associated with other sub-agents.
+**(2) Permission Isolation:** Restricting each sub-agent to its designated permissions helps prevent excessive privileges and unintended access to resources associated with other sub-agents.
 
 ## Limitations of Existing OAuth Mechanisms and Proposed Approach
 
@@ -121,14 +119,14 @@ While the existing OAuth 2.0 protocol and its extensions provide a foundation fo
 
 **(3) OAuth 2.0 Rich Authorization Request (RAR) {{RFC9396}}:** RAR introduces the `authorization_details` parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.
 
-To bridge this gap, this document combines RAR and Token Exchange by introducing a `may_act` field within each `authorization_details` object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.
+To bridge this gap, this document combines RAR and Token Exchange by introducing a `may_act` field in each authorization item within the `authorization_details` array. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.
 
 
 # Conventions and Definitions
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 {{RFC2119}} {{RFC8174}} when, and only when, they appear in all capitals, as shown here.
 
-This document uses common OAuth and token processing terms such as "access token", "authorization server" (AS), "resource server" (RS), "authorization request", "access token response" defined by {{RFC6749}}, "Trust Domain", "JWT Authorization Grant" defined by {{I-D.ietf-oauth-identity-chaining}}, "identity assertion" defined by {{I-D.ietf-oauth-identity-assertion-authz-grant}}.
+This document uses common OAuth and token processing terms such as "access token", "authorization server" (AS), "resource server" (RS), "authorization request", "access token response" defined by {{RFC6749}}, "Trust Domain", "JWT Authorization Grant" defined by {{RFC10092}}.
 
 In addition, the following terms are defined for this document:
 
@@ -218,7 +216,7 @@ Figure 1 shows the flow of Batch Authorization Delegation. Note that a Leader-Cl
 
 This mechanism offers two key advantages.
 
-* First, it fully reuses existing standards, combining RAR's flexible permission definitions with Token Exchange's delegation semantics by simply moving the `may_act` claim from the entity level down to individual authorization items without altering its original meaning. This slight change effectively fulfills the expression, partition, and delegation purpose of fine-grained structured permissions across multiple collaborating entities.
+* First, it fully reuses existing standards, combining RAR's flexible permission definitions with Token Exchange's delegation semantics by simply moving the `may_act` claim from the entity level down to individual authorization items. This slight change effectively fulfills the expression, partition, and delegation purpose of fine-grained structured permissions across multiple collaborating entities.
 
 * Second, the AS filters the authorization items before issuing the Downscoped Token. The RS therefore needs to process only the permissions assigned to the requesting Sub-Client, enabling smooth adoption with minimal reconfiguration.
 
@@ -228,7 +226,7 @@ This mechanism offers two key advantages.
 
 In {{RFC8693}}, the may_act is a top-level claim, which makes a statement of one party is authorized to become the actor and act on behalf of another party. It is an entity-level delegation, without further distinguishing the permission subsets.
 
-In contrast, this document leverages `authorization_details` defined in {{RFC9396}} to describe multiple authorization items, each of which contains a permission and a nested `may_act` field serving as a designated actor. This helps to define who is authorized to perform which permission, thus changing the entity-level delegation into an item-level delegation.
+In contrast, this document leverages `authorization_details` defined in {{RFC9396}} to describe multiple authorization items, each of which contains a permission and a nested `may_act` field serving as a designated actor. This helps to define who is authorized to perform which permission, thus changing the entity-level delegation into an item-level delegation. 
 
 **may_act**<br>
 **REQUIRED.** A JSON object that identifies the specific Sub-Client authorized to exercise the permission.
@@ -418,7 +416,7 @@ Upon receiving a token exchange request, the AS MUST:
 
 * The AS MUST preserve the `batch_id` when issuing a Downscoped Token. For JWT Downscoped Tokens, the AS MUST include the `batch_id` claim. For other token formats, the AS MUST maintain an equivalent association.
 
-* If shared constraints apply to a batch authorization, the AS MUST enforce them across all Downscoped Tokens associated with the same `batch_id` when issuing a Downscoped Token. Examples include a total spending limit, a maximum number of transactions, and a total usage quota.
+The `batch_id` may also be used to support the enforcement of shared constraints across multiple Downscoped Tokens, such as a total spending limit or a shared usage quota. The mechanisms for enforcing such constraints are outside the scope of this document.
 
 
 ### Error Responses
@@ -488,17 +486,13 @@ Until now, the main procedures of the Batch Authorization Delegation is done. Th
 
 * Batch Authorization Delegation with Cross-Domain Sub-Clients: The user and Leader-Client belong to the same trust domain, but Sub-Clients reside in one or more other trust domains, each managed by its own AS.
 
-* Batch Authorization Delegation with a Cross-Domain User: The Leader-Client and Sub-Clients belong to the same trust domain, while the user resides in another trust domain, each managed by its own AS.
-
-* Combined Cross-Domain Scenario: The user, Leader-Client, and Sub-Clients each reside in different trust domains, each managed by its own AS.
-
 ## Single-Domain Batch Authorization Delegation
 In this case, the workflow and the examples are already given in {{basic}} Figures. 1-6.
 
 ## Batch Authorization Delegation with Cross-Domain Sub-Clients
 
 ### Workflow
-The workflow in this case is a combination of Batch Authorization Delegation and identity chaining {{I-D.ietf-oauth-identity-chaining}}.
+The workflow in this case is a combination of Batch Authorization Delegation and identity chaining {{RFC10092}}.
 
 
 Since the Sub-Client and Leader-Client reside in different trust domains, the Leader-Client in Domain A requests JWT Authorization Grants (JAGs) from the AS in Domain A via token exchange. The AS in Domain A inspects both the `may_act.aud` and `may_act.sub` fields within the Batch Token, filters and splits the authorization items to generate an actor-specific JAG for each designated Sub-Client.
@@ -561,11 +555,11 @@ Steps (1)-(4) are the same as in Figure 1.
 
 (b) The AS of Domain A inspects the may_act fields within the Batch Token, filtering and splitting the authorization items down to each target actor in Domain B.
 
-(c) The AS in Domain A issues one JAG for each designated Sub-Client. The JAG identifies the target AS in its top-level `aud` claim and the designated Sub-Client in its top-level `may_act` claim, omitting `may_act` from the individual authorization items. This step requires a trust relationship between the ASs in Domain A and Domain B.  See Section 2.1 of {{I-D.ietf-oauth-identity-chaining}} for the trust relationship establishment.
+(c) The AS in Domain A issues one JAG for each designated Sub-Client. The JAG identifies the target AS in its top-level `aud` claim and the designated Sub-Client in its top-level `may_act` claim, omitting `may_act` from the individual authorization items. This step requires a trust relationship between the ASs in Domain A and Domain B.  See Section 2.1 of {{RFC10092}} for the trust relationship establishment.
 
 (d) The Leader-Client in Domain A presents the JAG for the specific Sub-Client as an assertion to the AS of Domain B.
 
-(e) The AS in Domain B validates the JAG and issues an access token to the Leader-Client. For a JWT access token, the AS MUST include the filtered items in `authorization_details` and preserve the JAG's top-level `may_act` and `batch_id` claims. For an opaque access token, the AS MUST associate the token with the filtered authorization items and the `may_act` and `batch_id` values from the JAG.
+(e) The AS in Domain B validates the JAG and issues an access token to the Leader-Client solely for subsequent token exchange at the AS in Domain B. For a JWT access token, the AS MUST include the filtered items in `authorization_details` and preserve the JAG's top-level `may_act` and `batch_id` claims. For an opaque access token, the AS MUST associate the token with the filtered authorization items and the `may_act` and `batch_id` values from the JAG.
 
 (f) The Leader-Client sends the access token to the Sub-Client.
 
@@ -575,13 +569,13 @@ Steps (1)-(4) are the same as in Figure 1.
 
 Steps (8) and (9) follow Figure 1.
 
-If the user has different identifiers in the two domains, the AS in Domain A may map the user's `sub` when issuing the JAG, or the AS in Domain B may map it when issuing the access token, as described in Section 2.5 of {{I-D.ietf-oauth-identity-chaining}}.
+If the user has different identifiers in the two domains, the AS in Domain A may map the user's `sub` when issuing the JAG, or the AS in Domain B may map it when issuing the access token, as described in Section 2.5 of {{RFC10092}}.
 
 By splitting and filtering batch tokens entirely within the Domain A, the key advantage of the above mechanism is the AS of Domain B is relieved from handling complex batch authorization processing. This minimizes upgrade overhead for downstream ASs, ensuring rapid compatibility with existing cross-domain OAuth deployments.
 
 ### Examples
 
-The following examples illustrate the workflow in Figure 7 for use case (1) in {{intro}}.
+The following examples illustrate the workflow in Figure 7 for use case (4) in {{intro}}.
 
 #### Batch Token
 
@@ -655,14 +649,6 @@ The top-level `aud` identifies Bank A's AS. The `sub` member of the top-level `m
 
 In step (e) of Figure 7, The AS in Domain B MUST preserve the `batch_id` association when issuing the access token. In step (8) of Figure 7, The association MUST also be preserved when the Sub-Client subsequently obtains a Downscoped Token through Token Exchange.
 
-
-## Batch Authorization Delegation with the Cross-Domain User
-
-When the user resides in a different trust domain from the clients, one potential approach is to explore the combination of batch authorization delegation and identity assertion {{I-D.ietf-oauth-identity-assertion-authz-grant}}. The user's client could obtain an Identity Assertion from its local IdP, exchange it for an Identity Assertion JWT Authorization Grant (ID-JAG) targeting the AS of the leader-client's domain, and then exchange it into an access token for the Leader-Client; the Leader-Client might then exchange this access token to a batch token. Because this pattern introduces the delegation of user's intent, the specific workflow require further analysis and are open for working group discussion.
-
-## Combined Cross‑Domain Scenario
-
-In some deployments, the user, the leader‑client, and the sub‑clients may each reside in different trust domains. A combination of the workflows defined in Sections 4.2 and 4.3 directly supports this scenario.
 
 # Security Considerations
 
