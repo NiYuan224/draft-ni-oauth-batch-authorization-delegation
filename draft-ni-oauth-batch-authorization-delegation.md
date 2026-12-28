@@ -676,12 +676,13 @@ The `batch_id` enables the AS to identify Downscoped Tokens derived from the sam
 
 This document has no IANA actions.
 
-edit from 00:
-1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements- PR #3
-2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens- PR #5
-3. Clarify Sub Client Additional Authorization during Task Excution PR #6
-4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow PR #7
-5. Specify error responses for Batch Token usage and token exchange PR #8
+Changes since -00:
+1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
+2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
+3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
+4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
+5. Specify error responses for Batch Token usage and token exchange - PR #8
+6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9
 
 
 
