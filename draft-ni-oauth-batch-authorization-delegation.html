@@ -1229,6 +1229,9 @@ svg {
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
                 <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-batch-authorization-revocat" class="internal xref">Batch Authorization Revocation</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-confidentiality-of-batch-to" class="internal xref">Confidentiality of Batch Tokens</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
@@ -1295,7 +1298,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-1.3-2"><strong>(1) OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>:</strong>  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-agent collaboration scenario, if each sub-agent independently initiates its own authorization flow, this may result in repeated user interactions, increased end-to-end latency, user fatigue, and potential interruptions to task execution when the user is unavailable.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
 <p id="section-1.3-3"><strong>(2) OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>:</strong> Token Exchange defines a delegation mechanism and introduces the <code>may_act</code> claim to authorize an actor to act on behalf of a subject. However, the token-level <code>may_act</code> claim only determines who is authorized to act. It does not specify which subset of permissions is delegated to this actor. Consequently, the <code>may_act</code> claim alone is insufficient to enforce permission isolation among multiple delegates.<a href="#section-1.3-3" class="pilcrow">¶</a></p>
 <p id="section-1.3-4"><strong>(3) OAuth 2.0 Rich Authorization Request (RAR) <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>:</strong> RAR introduces the <code>authorization_details</code> parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.<a href="#section-1.3-4" class="pilcrow">¶</a></p>
-<p id="section-1.3-5">To bridge this gap, this document combines RAR and Token Exchange by introducing a <code>may_act</code> field in each authorization item within the <code>authorization_details</code> array. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
+<p id="section-1.3-5">To bridge this gap, this document combines RAR and Token Exchange by introducing a <code>may_act</code> field in each authorization item within the <code>authorization_details</code> array. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which is associated with the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1311,8 +1314,8 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-2-4">Leader-Client:  The entity responsible for coordinating tasks and requesting permissions in a batch on behalf of Sub-Clients. The Leader-Client initiates rich authorization requests to the AS, and sends the obtained Batch Token to Sub-Clients. According to examples listed above, Leader-Client is the principal personal assistant agent, a microservice orchestrator, or an API gateway.<a href="#section-2-4" class="pilcrow">¶</a></p>
 <p id="section-2-5">Sub-Client:  The entity that is subordinate to the Leader-Client and redeem access tokens to Resource Servers (RS) to perform specific sub-tasks. The Sub-Client exchanges the received Batch Token for a downscoped access token with partial privileges. Sub-clients could be sub-agents and microservices.<a href="#section-2-5" class="pilcrow">¶</a></p>
 <p id="section-2-6">Batch Authorization Delegation: A mechanism proposed in this document that a Leader-Client requests permissions in a batch and delegates them to its subordinate Sub-Clients.<a href="#section-2-6" class="pilcrow">¶</a></p>
-<p id="section-2-7">Authorization Item: An authorization item defines one permission per one corresponding designated actor. There may be multiple Authorization Items within one <code>authorization_details</code>, which is later encapsulated in the rich authorization request and the issued Batch Token.<a href="#section-2-7" class="pilcrow">¶</a></p>
-<p id="section-2-8">Batch Token: A special JWT access token issued by the AS to the Leader-Client. It encapsulates multiple Authorization Items, enabling subsequent delegation.<a href="#section-2-8" class="pilcrow">¶</a></p>
+<p id="section-2-7">Authorization Item: An authorization item defines one permission per one corresponding designated actor. There may be multiple Authorization Items within one <code>authorization_details</code>, which is later encapsulated in the rich authorization request and associated with the issued Batch Token.<a href="#section-2-7" class="pilcrow">¶</a></p>
+<p id="section-2-8">Batch Token: A special access token issued by the AS to the Leader-Client. It is associated with multiple Authorization Items, enabling subsequent delegation.<a href="#section-2-8" class="pilcrow">¶</a></p>
 <p id="section-2-9">Designated Actor: The <code>may_act</code> field within an authorization item that specifies the Sub-Client authorized to exercise that permission.<a href="#section-2-9" class="pilcrow">¶</a></p>
 <p id="section-2-10">Downscoped Token: The access token issued to a Sub-Client as a result of token exchange, which is to be used at the RS to access protected resources. It contains only a subset of authorization items whose designated actors match the requesting Sub-Client's identity.<a href="#section-2-10" class="pilcrow">¶</a></p>
 </section>
@@ -1323,8 +1326,8 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-batch-authorization-delegat" class="section-name selfRef">Batch Authorization Delegation</a>
       </h2>
 <p id="section-3-1">This document specifies a mechanism combining OAuth RAR <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> and Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to achieve Batch Authorization Delegation.<a href="#section-3-1" class="pilcrow">¶</a></p>
-<p id="section-3-2">The Leader-Client sends a rich authorization request with multiple authorization items to the AS. Each authorization item not only describes the required permission but also declares the Sub-Client to which the permission can be delegated to via designated actors. Upon user confirmation, the AS issues a Batch Token to the Leader-Client, which encapsulates the authorization items confirmed by the user. The Leader-Client distributes the Batch Token to Sub-Clients.<a href="#section-3-2" class="pilcrow">¶</a></p>
-<p id="section-3-3">The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors in the Batch Token, and then filters out one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-2">The Leader-Client sends a rich authorization request with multiple authorization items to the AS. Each authorization item not only describes the required permission but also declares the Sub-Client to which the permission can be delegated to via designated actors. Upon user confirmation, the AS issues a Batch Token to the Leader-Client, which is associated with the authorization items confirmed by the user. The Leader-Client distributes the Batch Token to Sub-Clients.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors associated with the Batch Token, and then filters out one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">Such a mechanism enables the Leader-Client to perform a one-time batch authorization as well as ensuring each Sub-Client obtains an access token containing only the permissions it requires, thereby realizing both efficiency and security.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <div id="overview">
 <section id="section-3.1">
@@ -1373,10 +1376,10 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-3.1-4">(1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, e.g., <code>type</code>, <code>actions</code>, <code>locations</code>, etc.) and a designated actor that uses the <code>may_act</code> field. to designate which Sub-Client is authorized for the permission.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
 <p id="section-3.1-5">(2) After receiving the rich authorization request, the AS presents all authorization items in the request to the user for consent.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
 <p id="section-3.1-6">(3) The user confirms all or some of the authorization items and sends the result back to the AS.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
-<p id="section-3.1-7">(4) The AS generates a Batch Token, which encapsulates the authorization items confirmed by the user and issues it to the Leader-Client.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<p id="section-3.1-7">(4) The AS generates a Batch Token associated with the authorization items confirmed by the user and issues it to the Leader-Client.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
 <p id="section-3.1-8">(5) The Leader-Client distributes the Batch Token to the Sub-Client.<a href="#section-3.1-8" class="pilcrow">¶</a></p>
 <p id="section-3.1-9">(6) The Sub-Client initiates a token exchange request to the AS to exchange the Batch Token to a Downscoped Token.<a href="#section-3.1-9" class="pilcrow">¶</a></p>
-<p id="section-3.1-10">(7) The AS verifies the identity of Sub-Client against the designated actors in the Batch Token to filter the authorization items corresponding to the Sub-Client.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
+<p id="section-3.1-10">(7) The AS verifies the identity of Sub-Client against the designated actors associated with the Batch Token to filter the authorization items corresponding to the Sub-Client.<a href="#section-3.1-10" class="pilcrow">¶</a></p>
 <p id="section-3.1-11">(8) The AS generates a Downscoped Token that only contains the permissions in the filtered authorization items and send it to the Sub-Client.<a href="#section-3.1-11" class="pilcrow">¶</a></p>
 <p id="section-3.1-12">(9) The Sub-Client accesses the RS with the Downscoped Token.<a href="#section-3.1-12" class="pilcrow">¶</a></p>
 <p id="section-3.1-13">This mechanism offers two key advantages.<a href="#section-3.1-13" class="pilcrow">¶</a></p>
@@ -1461,7 +1464,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 </li>
           </ul>
 <p id="section-3.2.2-3">After user consent, the AS issues an authorization code representing the grant to the Leader-Client. The Leader-Client then exchanges the authorization code for a Batch Token, following the standard authorization response and token request flow as defined in <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.<a href="#section-3.2.2-3" class="pilcrow">¶</a></p>
-<p id="section-3.2.2-4">Subsequently, the AS generates a Batch Token and returns it to the Leader-Client in the Token response. The Batch Token is a JWT access token conforming to <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>, with the following claims and values.<a href="#section-3.2.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.2.2-4">Subsequently, the AS generates a Batch Token and returns it to the Leader-Client in the Token response. The Batch Token MAY be a JWT access token conforming to <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span> or an opaque access token. For a JWT Batch Token, the AS MUST include the claims specified in Section 3.2.3. For an opaque Batch Token, the AS MUST maintain an equivalent association between the token and the information represented by these claims.<a href="#section-3.2.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="batch-token-claims">
@@ -1541,7 +1544,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-3.3.1-6"><strong>subject_token</strong><br>
             <strong>REQUIRED.</strong> The Batch Token received from the Leader-Client.<a href="#section-3.3.1-6" class="pilcrow">¶</a></p>
 <p id="section-3.3.1-7"><strong>subject_token_type</strong><br>
-            <strong>REQUIRED.</strong> urn:ietf:params:oauth:token-type:jwt.<a href="#section-3.3.1-7" class="pilcrow">¶</a></p>
+            <strong>REQUIRED.</strong> urn:ietf:params:oauth:token-type:access_token.<a href="#section-3.3.1-7" class="pilcrow">¶</a></p>
 <p id="section-3.3.1-8"><strong>actor_token</strong><br>
             <strong>OPTIONAL.</strong> A security token representing the acting Sub-Client, as defined in <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>.<a href="#section-3.3.1-8" class="pilcrow">¶</a></p>
 <p id="section-3.3.1-9"><strong>actor_token_type</strong><br>
@@ -1555,7 +1558,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 
  grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
  &amp;subject_token=&lt;Encoded Batch Token&gt;
- &amp;subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt
+ &amp;subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
  &amp;actor_token=eyJhb...
  &amp;actor_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt
 </pre><a href="#section-3.3.1-11" class="pilcrow">¶</a>
@@ -1583,7 +1586,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-3.3.2-1">Upon receiving a token exchange request, the AS MUST:<a href="#section-3.3.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.3.2-2.1">
-              <p id="section-3.3.2-2.1.1">Validate the Batch Token provided in the <code>subject_token</code>, including its signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, and required claims. The AS MUST reject the request if the Batch Token is invalid or expired.<a href="#section-3.3.2-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-3.3.2-2.1.1">Validate the Batch Token provided in the <code>subject_token</code>. For a JWT Batch Token, the AS MUST validate its signature, <code>iss</code>, <code>aud</code>, <code>exp</code>, and other required claims. For an opaque Batch Token, the AS MUST retrieve and validate the information associated with the token. The AS MUST reject the request if the Batch Token is invalid or expired.<a href="#section-3.3.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.3.2-2.2">
               <p id="section-3.3.2-2.2.1">Authenticate the requesting Sub-Client. The AS MAY use the following authentication methods:<a href="#section-3.3.2-2.2.1" class="pilcrow">¶</a></p>
@@ -1603,7 +1606,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
               <p id="section-3.3.2-2.3.1">If an <code>actor_token</code> is provided, validate it and verify that the actor's identity matches the authenticated Sub-Client's identity. Reject the request if token validation fails or the two identities do not match.<a href="#section-3.3.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.3.2-2.4">
-              <p id="section-3.3.2-2.4.1">Retrieve the <code>authorization_details</code> from the validated Batch Token and select only those authorization items whose <code>may_act.sub</code> exactly matches the authenticated Sub-Client's identity. If no authorization items match, the AS MUST reject the request.<a href="#section-3.3.2-2.4.1" class="pilcrow">¶</a></p>
+              <p id="section-3.3.2-2.4.1">Retrieve the <code>authorization_details</code> associated with the validated Batch Token and select only those authorization items whose <code>may_act.sub</code> exactly matches the authenticated Sub-Client's identity. If no authorization items match, the AS MUST reject the request.<a href="#section-3.3.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.3.2-2.5">
               <p id="section-3.3.2-2.5.1">The AS MUST preserve the <code>batch_id</code> when issuing a Downscoped Token. For JWT Downscoped Tokens, the AS MUST include the <code>batch_id</code> claim. For other token formats, the AS MUST maintain an equivalent association.<a href="#section-3.3.2-2.5.1" class="pilcrow">¶</a></p>
@@ -1646,9 +1649,9 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-3.3.4-5"><strong>authorization_details</strong><br>
             <strong>OPTIONAL.</strong> A JSON array containing the permissions from the filtered authorization items. Since the <code>may_act</code> field has already been enforced as a designated actor by the AS during token exchange, it MAY be omitted in the Downscoped Token.<a href="#section-3.3.4-5" class="pilcrow">¶</a></p>
 <p id="section-3.3.4-6"><strong>exp</strong><br>
-            <strong>REQUIRED.</strong> The expiration time of the Downscoped Token, which MUST NOT exceed the expiration time (<code>exp</code>) of the Batch Token.<a href="#section-3.3.4-6" class="pilcrow">¶</a></p>
+            <strong>REQUIRED.</strong> The expiration time of the Downscoped Token, which MUST NOT exceed the expiration time of the Batch Token.<a href="#section-3.3.4-6" class="pilcrow">¶</a></p>
 <p id="section-3.3.4-7"><strong>batch_id</strong><br>
-            <strong>REQUIRED.</strong> The identifier of the batch authorization from which the Downscoped Token is derived. It MUST match the <code>batch_id</code> of the corresponding Batch Token.<a href="#section-3.3.4-7" class="pilcrow">¶</a></p>
+            <strong>REQUIRED.</strong> The identifier of the batch authorization from which the Downscoped Token is derived. It MUST match the <code>batch_id</code> associated with the corresponding Batch Token.<a href="#section-3.3.4-7" class="pilcrow">¶</a></p>
 <p id="section-3.3.4-8">Figure 6 shows a Downscoped Token issued to the Flight-Agent after token exchange. Its <code>sub</code> claim identifies the end‑user who grants the consent, its <code>aud</code> claim points directly to target service (https://example.com/flights), and the <code>client_id</code> identifies the Flight-Agent. The <code>authorization_details</code> array contains only the flight‑booking permission, with the <code>may_act</code> field removed.<a href="#section-3.3.4-8" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.3.4-9">
 <pre>
@@ -1719,7 +1722,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#section-4.2.1" class="section-number selfRef">4.2.1. </a><a href="#name-workflow" class="section-name selfRef">Workflow</a>
           </h4>
 <p id="section-4.2.1-1">The workflow in this case is a combination of Batch Authorization Delegation and identity chaining <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>.<a href="#section-4.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-2">Since the Sub-Client and Leader-Client reside in different trust domains, the Leader-Client in Domain A requests JWT Authorization Grants (JAGs) from the AS in Domain A via token exchange. The AS in Domain A inspects both the <code>may_act.aud</code> and <code>may_act.sub</code> fields within the Batch Token, filters and splits the authorization items to generate an actor-specific JAG for each designated Sub-Client.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-2">Since the Sub-Client and Leader-Client reside in different trust domains, the Leader-Client in Domain A requests JWT Authorization Grants (JAGs) from the AS in Domain A via token exchange. The AS in Domain A inspects both the <code>may_act.aud</code> and <code>may_act.sub</code> fields of each authorization item, filters and splits the authorization items to generate an actor-specific JAG for each designated Sub-Client.<a href="#section-4.2.1-2" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-3">Taking the Sub-Client in Domain B as an example, the Leader-Client then presents the corresponding JAG as an assertion to the AS in Domain B to obtain an access token, which is subsequently exchanged by the specific Sub-Client in Domain B for a final Downscoped Token with only the permissions assigned to that Sub-Client.<a href="#section-4.2.1-3" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.2.1-4">
 <pre>
@@ -1773,7 +1776,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-4.2.1-5"><em>Figure 7: Batch Authorization Delegation with Cross-Domain Sub-Clients</em><a href="#section-4.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-6">Steps (1)-(4) are the same as in Figure 1.<a href="#section-4.2.1-6" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-7">(a) The Leader-Client in Domain A exchanges the Batch Token with the AS in Domain A for actor-specific JAGs that can be used in the AS in Domain B.<a href="#section-4.2.1-7" class="pilcrow">¶</a></p>
-<p id="section-4.2.1-8">(b) The AS of Domain A inspects the may_act fields within the Batch Token, filtering and splitting the authorization items down to each target actor in Domain B.<a href="#section-4.2.1-8" class="pilcrow">¶</a></p>
+<p id="section-4.2.1-8">(b) The AS in Domain A inspects the <code>may_act</code> fields of the authorization items, filtering and splitting the authorization items down to each target actor in Domain B.<a href="#section-4.2.1-8" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-9">(c) The AS in Domain A issues one JAG for each designated Sub-Client. The JAG identifies the target AS in its top-level <code>aud</code> claim and the designated Sub-Client in its top-level <code>may_act</code> claim, omitting <code>may_act</code> from the individual authorization items. This step requires a trust relationship between the ASs in Domain A and Domain B.  See Section 2.1 of <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> for the trust relationship establishment.<a href="#section-4.2.1-9" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-10">(d) The Leader-Client in Domain A presents the JAG for the specific Sub-Client as an assertion to the AS of Domain B.<a href="#section-4.2.1-10" class="pilcrow">¶</a></p>
 <p id="section-4.2.1-11">(e) The AS in Domain B validates the JAG and issues an access token to the Leader-Client solely for subsequent token exchange at the AS in Domain B. For a JWT access token, the AS MUST include the filtered items in <code>authorization_details</code> and preserve the JAG's top-level <code>may_act</code> and <code>batch_id</code> claims. For an opaque access token, the AS MUST associate the token with the filtered authorization items and the <code>may_act</code> and <code>batch_id</code> values from the JAG.<a href="#section-4.2.1-11" class="pilcrow">¶</a></p>
@@ -1796,7 +1799,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
             <h5 id="name-batch-token-2">
 <a href="#section-4.2.2.1" class="section-number selfRef">4.2.2.1. </a><a href="#name-batch-token-2" class="section-name selfRef">Batch Token</a>
             </h5>
-<p id="section-4.2.2.1-1">Figure 8 illustrates a Batch Token payload issued by a leading Chinese Financial Alliance's AS in step (4).<a href="#section-4.2.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.2.2.1-1">Figure 8 illustrates a JWT Batch Token payload issued by a leading Chinese Financial Alliance's AS in step (4).<a href="#section-4.2.2.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.2.2.1-2">The Batch Token contains two authorization items: one for searching and calculating max available coupons at Bank_A (benefit_agent), and another for the same actions at Bank_B. The <code>may_act.aud</code> field specifies the AS location, while the <code>may_act.sub</code> field specifies the designated actor.<a href="#section-4.2.2.1-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-4.2.2.1-3">
 <pre>
@@ -1886,6 +1889,15 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-batch-authorization-revocat" class="section-name selfRef">Batch Authorization Revocation</a>
         </h3>
 <p id="section-5.1-1">The <code>batch_id</code> enables the AS to identify Downscoped Tokens derived from the same batch authorization when that authorization is revoked. The <code>batch_id</code> itself does not invalidate these tokens. The AS MUST use the <code>batch_id</code> to identify the affected tokens and apply an appropriate revocation mechanism to them. Deployments MAY use token introspection <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> or Token Status List <span>[<a href="#I-D.ietf-oauth-status-list" class="cite xref">I-D.ietf-oauth-status-list</a>]</span> to support token status checking, and event-based mechanisms such as the Shared Signals Framework <span>[<a href="#SSF" class="cite xref">SSF</a>]</span> to propagate revocation notifications.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="confidentiality-of-batch-tokens">
+<section id="section-5.2">
+        <h3 id="name-confidentiality-of-batch-to">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-confidentiality-of-batch-to" class="section-name selfRef">Confidentiality of Batch Tokens</a>
+        </h3>
+<p id="section-5.2-1">Since a Batch Token may be shared among multiple Sub-Clients, a signed but unencrypted JWT Batch Token may expose the identities and permissions of other Sub-Clients.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">To mitigate this risk, the AS SHOULD adopt appropriate confidentiality measures, such as encrypting the Batch Token, encrypting sensitive claims, or issuing an opaque Batch Token, as described in Section 6 of <span>[<a href="#RFC9068" class="cite xref">RFC9068</a>]</span>.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

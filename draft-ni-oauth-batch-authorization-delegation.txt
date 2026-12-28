@@ -95,6 +95,7 @@ Table of Contents
        4.2.2.  Examples
    5.  Security Considerations
      5.1.  Batch Authorization Revocation
+     5.2.  Confidentiality of Batch Tokens
    6.  IANA Considerations
    7.  References
      7.1.  Normative References
@@ -204,13 +205,13 @@ Table of Contents
    authorization_details array.  This enables an orchestrator to request
    permissions for multiple sub-agents in a single authorization
    request, specifying the intended delegate for each permission.  The
-   Authorization Server (AS) then issues a Batch Token, which contains
-   the approved permissions and their corresponding designated actors.
-   When a sub-agent performs a token exchange using the Batch Token, the
-   AS applies a downscoping strategy, granting only the permissions
-   assigned to that sub-agent.  This enables batch authorization in a
-   single user interaction while ensuring permission isolation among
-   sub-agents.
+   Authorization Server (AS) then issues a Batch Token, which is
+   associated with the approved permissions and their corresponding
+   designated actors.  When a sub-agent performs a token exchange using
+   the Batch Token, the AS applies a downscoping strategy, granting only
+   the permissions assigned to that sub-agent.  This enables batch
+   authorization in a single user interaction while ensuring permission
+   isolation among sub-agents.
 
 2.  Conventions and Definitions
 
@@ -248,12 +249,12 @@ Table of Contents
    Authorization Item: An authorization item defines one permission per
    one corresponding designated actor.  There may be multiple
    Authorization Items within one authorization_details, which is later
-   encapsulated in the rich authorization request and the issued Batch
-   Token.
+   encapsulated in the rich authorization request and associated with
+   the issued Batch Token.
 
-   Batch Token: A special JWT access token issued by the AS to the
-   Leader-Client.  It encapsulates multiple Authorization Items,
-   enabling subsequent delegation.
+   Batch Token: A special access token issued by the AS to the Leader-
+   Client.  It is associated with multiple Authorization Items, enabling
+   subsequent delegation.
 
    Designated Actor: The may_act field within an authorization item that
    specifies the Sub-Client authorized to exercise that permission.
@@ -273,15 +274,15 @@ Table of Contents
    describes the required permission but also declares the Sub-Client to
    which the permission can be delegated to via designated actors.  Upon
    user confirmation, the AS issues a Batch Token to the Leader-Client,
-   which encapsulates the authorization items confirmed by the user.
-   The Leader-Client distributes the Batch Token to Sub-Clients.
+   which is associated with the authorization items confirmed by the
+   user.  The Leader-Client distributes the Batch Token to Sub-Clients.
 
    The Sub-Client initiates a token exchange request to the AS.  The AS
-   verifies the Sub-Client's identity against the Designated Actors in
-   the Batch Token, and then filters out one or more authorization items
-   corresponding to this specific Sub-Client.  Then the AS generates a
-   Downscoped Token containing only the permissions from the filtered
-   authorization items.
+   verifies the Sub-Client's identity against the Designated Actors
+   associated with the Batch Token, and then filters out one or more
+   authorization items corresponding to this specific Sub-Client.  Then
+   the AS generates a Downscoped Token containing only the permissions
+   from the filtered authorization items.
 
    Such a mechanism enables the Leader-Client to perform a one-time
    batch authorization as well as ensuring each Sub-Client obtains an
@@ -343,9 +344,8 @@ Table of Contents
    (3) The user confirms all or some of the authorization items and
    sends the result back to the AS.
 
-   (4) The AS generates a Batch Token, which encapsulates the
-   authorization items confirmed by the user and issues it to the
-   Leader-Client.
+   (4) The AS generates a Batch Token associated with the authorization
+   items confirmed by the user and issues it to the Leader-Client.
 
    (5) The Leader-Client distributes the Batch Token to the Sub-Client.
 
@@ -353,8 +353,8 @@ Table of Contents
    exchange the Batch Token to a Downscoped Token.
 
    (7) The AS verifies the identity of Sub-Client against the designated
-   actors in the Batch Token to filter the authorization items
-   corresponding to the Sub-Client.
+   actors associated with the Batch Token to filter the authorization
+   items corresponding to the Sub-Client.
 
    (8) The AS generates a Downscoped Token that only contains the
    permissions in the filtered authorization items and send it to the
@@ -477,8 +477,12 @@ Table of Contents
    [RFC6749].
 
    Subsequently, the AS generates a Batch Token and returns it to the
-   Leader-Client in the Token response.  The Batch Token is a JWT access
-   token conforming to [RFC9068], with the following claims and values.
+   Leader-Client in the Token response.  The Batch Token MAY be a JWT
+   access token conforming to [RFC9068] or an opaque access token.  For
+   a JWT Batch Token, the AS MUST include the claims specified in
+   Section 3.2.3.  For an opaque Batch Token, the AS MUST maintain an
+   equivalent association between the token and the information
+   represented by these claims.
 
 3.2.3.  Batch Token Claims
 
@@ -581,7 +585,7 @@ Table of Contents
    *REQUIRED.* The Batch Token received from the Leader-Client.
 
    *subject_token_type*
-   *REQUIRED.* urn:ietf:params:oauth:token-type:jwt.
+   *REQUIRED.* urn:ietf:params:oauth:token-type:access_token.
 
    *actor_token*
    *OPTIONAL.* A security token representing the acting Sub-Client, as
@@ -599,15 +603,15 @@ Table of Contents
    assigned to the Flight-Agent.  When no actor_token is provided, the
    AS uses the authenticated Sub-Client's identity instead.
 
-    POST /as/token.oauth2 HTTP/1.1
-    Host: as.example.com
-    Content-Type: application/x-www-form-urlencoded
+ POST /as/token.oauth2 HTTP/1.1
+ Host: as.example.com
+ Content-Type: application/x-www-form-urlencoded
 
-    grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
-    &subject_token=<Encoded Batch Token>
-    &subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt
-    &actor_token=eyJhb...
-    &actor_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt
+ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange
+ &subject_token=<Encoded Batch Token>
+ &subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_token
+ &actor_token=eyJhb...
+ &actor_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Ajwt
 
    _Figure 4: Token Exchange Request_
 
@@ -626,9 +630,12 @@ Table of Contents
 
    Upon receiving a token exchange request, the AS MUST:
 
-   *  Validate the Batch Token provided in the subject_token, including
-      its signature, iss, aud, exp, and required claims.  The AS MUST
-      reject the request if the Batch Token is invalid or expired.
+   *  Validate the Batch Token provided in the subject_token.  For a JWT
+      Batch Token, the AS MUST validate its signature, iss, aud, exp,
+      and other required claims.  For an opaque Batch Token, the AS MUST
+      retrieve and validate the information associated with the token.
+      The AS MUST reject the request if the Batch Token is invalid or
+      expired.
 
    *  Authenticate the requesting Sub-Client.  The AS MAY use the
       following authentication methods:
@@ -647,10 +654,11 @@ Table of Contents
       Reject the request if token validation fails or the two identities
       do not match.
 
-   *  Retrieve the authorization_details from the validated Batch Token
-      and select only those authorization items whose may_act.sub
-      exactly matches the authenticated Sub-Client's identity.  If no
-      authorization items match, the AS MUST reject the request.
+   *  Retrieve the authorization_details associated with the validated
+      Batch Token and select only those authorization items whose
+      may_act.sub exactly matches the authenticated Sub-Client's
+      identity.  If no authorization items match, the AS MUST reject the
+      request.
 
    *  The AS MUST preserve the batch_id when issuing a Downscoped Token.
       For JWT Downscoped Tokens, the AS MUST include the batch_id claim.
@@ -705,12 +713,12 @@ Table of Contents
 
    *exp*
    *REQUIRED.* The expiration time of the Downscoped Token, which MUST
-   NOT exceed the expiration time (exp) of the Batch Token.
+   NOT exceed the expiration time of the Batch Token.
 
    *batch_id*
    *REQUIRED.* The identifier of the batch authorization from which the
-   Downscoped Token is derived.  It MUST match the batch_id of the
-   corresponding Batch Token.
+   Downscoped Token is derived.  It MUST match the batch_id associated
+   with the corresponding Batch Token.
 
    Figure 6 shows a Downscoped Token issued to the Flight-Agent after
    token exchange.  Its sub claim identifies the end-user who grants the
@@ -778,8 +786,8 @@ Table of Contents
    Since the Sub-Client and Leader-Client reside in different trust
    domains, the Leader-Client in Domain A requests JWT Authorization
    Grants (JAGs) from the AS in Domain A via token exchange.  The AS in
-   Domain A inspects both the may_act.aud and may_act.sub fields within
-   the Batch Token, filters and splits the authorization items to
+   Domain A inspects both the may_act.aud and may_act.sub fields of each
+   authorization item, filters and splits the authorization items to
    generate an actor-specific JAG for each designated Sub-Client.
 
    Taking the Sub-Client in Domain B as an example, the Leader-Client
@@ -843,9 +851,9 @@ Table of Contents
    AS in Domain A for actor-specific JAGs that can be used in the AS in
    Domain B.
 
-   (b) The AS of Domain A inspects the may_act fields within the Batch
-   Token, filtering and splitting the authorization items down to each
-   target actor in Domain B.
+   (b) The AS in Domain A inspects the may_act fields of the
+   authorization items, filtering and splitting the authorization items
+   down to each target actor in Domain B.
 
    (c) The AS in Domain A issues one JAG for each designated Sub-Client.
    The JAG identifies the target AS in its top-level aud claim and the
@@ -898,7 +906,7 @@ Table of Contents
 
 4.2.2.1.  Batch Token
 
-   Figure 8 illustrates a Batch Token payload issued by a leading
+   Figure 8 illustrates a JWT Batch Token payload issued by a leading
    Chinese Financial Alliance's AS in step (4).
 
    The Batch Token contains two authorization items: one for searching
@@ -989,6 +997,17 @@ Table of Contents
    [I-D.ietf-oauth-status-list] to support token status checking, and
    event-based mechanisms such as the Shared Signals Framework [SSF] to
    propagate revocation notifications.
+
+5.2.  Confidentiality of Batch Tokens
+
+   Since a Batch Token may be shared among multiple Sub-Clients, a
+   signed but unencrypted JWT Batch Token may expose the identities and
+   permissions of other Sub-Clients.
+
+   To mitigate this risk, the AS SHOULD adopt appropriate
+   confidentiality measures, such as encrypting the Batch Token,
+   encrypting sensitive claims, or issuing an opaque Batch Token, as
+   described in Section 6 of [RFC9068].
 
 6.  IANA Considerations
 
