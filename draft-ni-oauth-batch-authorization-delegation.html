@@ -2029,13 +2029,21 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
 <p id="appendix-A-1">TODO acknowledge.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<p id="appendix-A-2">Changes since -00:
-1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
-2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
-3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
-4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
-5. Specify error responses for Batch Token usage and token exchange - PR #8
-6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">Changes since -00<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-A-3">
+<li id="appendix-A-3.1">
+          <p id="appendix-A-3.1.1">Clarify Sub-Client identity verification during token exchange and limit the lifetime of Downscoped Tokens – PR #3 and #7.<a href="#appendix-A-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-3.2">
+          <p id="appendix-A-3.2.1">Introduce <code>batch_id</code> to associate the Batch Token with its derived Downscoped Tokens – PR #5.<a href="#appendix-A-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-3.3">
+          <p id="appendix-A-3.3.1">Specify error responses for Batch Token usage and token exchange – PR #8.<a href="#appendix-A-3.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="appendix-A-3.4">
+          <p id="appendix-A-3.4.1">Support opaque Batch Tokens and add confidentiality considerations – PR #11.<a href="#appendix-A-3.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
 </section>
 </div>
 <div id="authors-addresses">
