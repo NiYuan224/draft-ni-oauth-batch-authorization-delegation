@@ -1,5 +1,5 @@
 ---
-title: "Batch Authorization Delegation"
+title: "OAuth 2.0 Batch Authorization with Agent-Specific Permissions"
 category: info
 
 docname: draft-ni-oauth-batch-authorization-delegation-latest
@@ -79,8 +79,7 @@ informative:
 ...
 
 --- abstract
-
-This document describes a mechanism for Batch Authorization Delegation, which enables a batch of fine‑grained, actor‑bound permissions in a single request and securely delegates them to multiple collaborating actors.
+This document defines an OAuth 2.0 mechanism that allows an orchestrator to request permissions for multiple sub-agents in a single authorization request. The user can approve all or a subset of these permissions in one interaction. The mechanism extends Rich Authorization Requests (RAR) to specify the intended sub-agent for each permission and uses Token Exchange to ensure that each sub-agent obtains only the permissions approved for it.
 
 
 --- middle
@@ -122,7 +121,7 @@ While the existing OAuth 2.0 protocol and its extensions provide a foundation fo
 
 **(3) OAuth 2.0 Rich Authorization Request (RAR) {{RFC9396}}:** RAR introduces the `authorization_details` parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.
 
-To bridge this gap, this document combines RAR and Token Exchange by introducing a `may_act` field within `each authorization**** details object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then responds this request with a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.
+To bridge this gap, this document combines RAR and Token Exchange by introducing a `may_act` field within each `authorization_details` object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.
 
 
 # Conventions and Definitions
@@ -676,14 +675,6 @@ The `batch_id` enables the AS to identify Downscoped Tokens derived from the sam
 
 This document has no IANA actions.
 
-Changes since -00:
-1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
-2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
-3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
-4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
-5. Specify error responses for Batch Token usage and token exchange - PR #8
-6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9
-
 
 
 --- back
@@ -692,3 +683,11 @@ Changes since -00:
 {:numbered="false"}
 
 TODO acknowledge.
+
+Changes since -00:
+1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
+2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
+3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
+4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
+5. Specify error responses for Batch Token usage and token exchange - PR #8
+6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9
