@@ -20,17 +20,17 @@
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.9.0
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.3
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ni-oauth-batch-authorization-delegation.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1046,11 +1046,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">Batch Authorization Delegation</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Ni &amp; Liu</td>
-<td class="center">Expires 19 May 2027</td>
+<td class="center">Expires 1 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1063,12 +1063,12 @@ svg {
 <dd class="internet-draft">draft-ni-oauth-batch-authorization-delegation-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-15" class="published">15 November 2026</time>
+<time datetime="2026-12-28" class="published">28 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-19">19 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-01">1 July 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1117,7 +1117,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 19 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 1 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1147,16 +1147,27 @@ svg {
         </h2>
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
-            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+            <p id="section-toc.1-1.1.1"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-motivating-use-cases" class="internal xref">Motivating Use Cases</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-authorization-requirements" class="internal xref">Authorization Requirements</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.3">
+                <p id="section-toc.1-1.1.2.3.1" class="keepWithNext"><a href="#section-1.3" class="auto internal xref">1.3</a>.  <a href="#name-limitations-of-existing-oau" class="internal xref">Limitations of Existing OAuth Mechanisms and Proposed Approach</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
-            <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-conventions-and-definitions" class="internal xref">Conventions and Definitions</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
             <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-batch-authorization-delegat" class="internal xref">Batch Authorization Delegation</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
-                <p id="section-toc.1-1.3.2.1.1" class="keepWithNext"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-overview" class="internal xref">Overview</a></p>
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-overview" class="internal xref">Overview</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
                 <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-batch-token" class="internal xref">Batch Token</a></p>
@@ -1256,17 +1267,44 @@ svg {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">Due to the rise of collaborative service ecosystems and AI Agents, resource access patterns are shifting from a traditional, linear, single client-server model to complex multi-entity orchestration. A task may consists of a batch of sub-tasks, which may require authorizations to different resources. Although a human user can request authorization for each resource, this work is usually carried out by a principal personal assistant AI Agent. While authorizing total privileges to the personal assistant agent is doable, it risks granting excessive privileges to it, thus oppose to the minimal privilege principle. On the other hand, if the principal agent request human authorization for every resource, it will reduce automated efficiency.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Therefore, the core challenge is to request access permissions to a batch of resources from the user at once, while precisely delegating fine-grained privileges to the respective sub-agent responsible for executing each sub-task.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Certain use cases include:<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4"><strong>(1) China UnionPay APOP (Agentic Payment Open Protocol) Framework:</strong> A central agent from China UnionPay coordinates with multiple bank-specific sub-agents to calculate the best user discounts. The central agent requests a one-time batch authorization for all linked accounts from the user, and precisely delegates privileges so that each sub-agent only receives query and payment access for its respective bank. This strictly preventa one bank from leaking or spying on another bank's account existence, financial balances, or transaction histories.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5"><strong>(2) Office Agent Orchestration:</strong> An office agent coordinates the generation of a market insight report slide by deploying three specialized sub-agents in parallel based on a one-time batch approval from the user. It strictly delegates privileges to each sub-agent: the finance sub-agent is granted access to internal financial records, the internet search sub-agent is completely barred from seeing any intranet data to prevent confidential leaks during web queries, and the slide generator sub-agent is authorized to generate and save the final presentation using the aggregated outputs. Without batch authorization, the workflow would stall whenever a sub-agent reaches its specific sub-task and attempts to request its required permission, such as fetching external web resources or requesting file-write permissions. Asynchronously prompting the user for these consents would inevitably cause task blockages and ruin the automated multi-agent experience, which is unacceptable.<a href="#section-1-5" class="pilcrow">¶</a></p>
-<p id="section-1-6">While the existing OAuth 2.0 protocol and its extensions provide a foundation for authorization, they lack native support for efficient, secure delegation for a batch of coordinated tasks:<a href="#section-1-6" class="pilcrow">¶</a></p>
-<p id="section-1-7"><strong>(1) OAuth 2.0<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>:</strong>  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-entity collaboration scenario, this requires each entity to independently initiate its own authorization flow. This results in multiple user interactions, introducing significant end-to-end latency and severe user fatigue.<a href="#section-1-7" class="pilcrow">¶</a></p>
-<p id="section-1-8"><strong>(2) OAuth 2.0 Token Exchange<span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>:</strong> Token Exchange defines a delegation mechanism and introduces the <code>may_act</code> claim to authorize an actor to act on behalf of a subject. However, the <code>may_act</code> claim only determines who is authorized to act. It does not provide a way to link or specify which subset of permissions are being delegated to this actor.<a href="#section-1-8" class="pilcrow">¶</a></p>
-<p id="section-1-9"><strong>(3) OAuth 2.0 Rich Authorization Request (RAR) <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>:</strong> RAR introduces a new parameter <code>authorization_details</code> to allow clients to express their fine-grained authorization requirements using the JSON structures. Such a parameter allows several fine-grained permissions to be included in a single authorization request, as well as the issued access token. However, RAR does not currently specify how these structured permissions can be partitioned and delegated to different actors during a subsequent token exchange.<a href="#section-1-9" class="pilcrow">¶</a></p>
-<p id="section-1-10">In summary, the existing OAuth 2.0 protocol and its extensions lack a mechanism to express, partition, and delegate fine-grained structured permissions across multiple collaborating entities.<a href="#section-1-10" class="pilcrow">¶</a></p>
-<p id="section-1-11">To bridge this gap, this document adds the delegation information directly to the multiple fine-grained permissions in the RAR. By extending the <code>authorization_details</code> with a <code>may_act</code> field, a client can request a comprehensive set of permissions, each of which specify which actor is authorized to exercise such privilege. The Authorization Server (AS) then responds this request with a Batch Token, which contains the above permissions and their corresponding designated actors. When an actor performs a token exchange using the Batch Token, the AS applies a downscoping strategy, filtering the permissions based on the consistency of the <code>may_act</code> field and actor's identity. This ensures a convenient authorization experience for the user while strictly enforcing the principle of minimal privilege across multiple collaborating entities.<a href="#section-1-11" class="pilcrow">¶</a></p>
+<p id="section-1-1">With the emergence of collaborative service ecosystems and AI agents, resource access patterns are evolving from a client-server model towards multi-agent orchestration. An orchestrator may decompose a user task into multiple subtasks and delegate them to specialized sub-agents. This collaboration pattern is described in Section 4.2 Orchestrator and Agent Collaboration of <span>[<a href="#I-D.ietf-agentproto-usecases-requirements" class="cite xref">I-D.ietf-agentproto-usecases-requirements</a>]</span> and referred to as fan-out delegation in <span>[<a href="#I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps" class="cite xref">I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps</a>]</span>. It is also widely supported by multi-agent frameworks and platforms, including Microsoft AutoGen <span>[<a href="#AUTOGEN" class="cite xref">AUTOGEN</a>]</span>, LangChain <span>[<a href="#LANGCHAIN" class="cite xref">LANGCHAIN</a>]</span>, and OpenAI Agents SDK <span>[<a href="#OPENAI-AGENTS" class="cite xref">OPENAI-AGENTS</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">In such a scenario, an orchestrator coordinates multiple sub-agents, each of which may require different permissions to perform its assigned subtask. This raises the question of how to authorize multiple sub-agents in a single user interaction while ensuring that each sub-agent obtains only the permissions intended for it.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<div id="motivating-use-cases">
+<section id="section-1.1">
+        <h3 id="name-motivating-use-cases">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-motivating-use-cases" class="section-name selfRef">Motivating Use Cases</a>
+        </h3>
+<p id="section-1.1-1"><strong>(1) Personal Assistance:</strong>
+In the LangChain supervisor pattern <span>[<a href="#LANGCHAIN" class="cite xref">LANGCHAIN</a>]</span>, a personal assistant coordinates a calendar agent and an email agent to schedule a meeting and notify participants. The user may approve both operations together, granting the calendar agent permission only to create calendar events and the email agent permission only to send invitations.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2"><strong>(2) Customer Churn Analysis:</strong>
+In the customer churn analysis example illustrated by Keycard <span>[<a href="#KEYCARD" class="cite xref">KEYCARD</a>]</span>, a personal assistant coordinates three specialized agents. The user may authorize access to multiple data sources in a single interaction, granting only the Product Analytics Agent access to Snowflake and only the Customer Health Agent access to HubSpot. The Churn Prediction Agent analyzes their outputs without direct access to either data source.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1-3"><strong>(3) Travel Planning:</strong>
+As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-requirements" class="cite xref">I-D.ietf-agentproto-usecases-requirements</a>]</span>, a trip planning agent coordinates a flight agent and a hotel agent operated by different service providers. The user may authorize both agents in a single interaction, with the flight agent authorized only to book flights and the hotel agent authorized only to reserve accommodation.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-4"><strong>(4) Payment Discount Optimization:</strong> A central agent coordinates multiple bank-specific sub-agents to identify the best available discount for a payment. In a single interaction, the user may approve access for the agents of Bank A and Bank B while declining access for the agent of Bank C. Each approved sub-agent is authorized to query discount information only for the user's account at its respective bank.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="authorization-requirements">
+<section id="section-1.2">
+        <h3 id="name-authorization-requirements">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-authorization-requirements" class="section-name selfRef">Authorization Requirements</a>
+        </h3>
+<p id="section-1.2-1">The above use cases illustrate the need for:<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2"><strong>(1)Batch Authorization:</strong>  Requesting permissions for multiple sub-agents together allows the user to review and approve all or a subset of the requested permissions in a single interaction, reducing user fatigue and interruptions during task execution.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<p id="section-1.2-3"><strong>(2)Permission Isolation:</strong> Restricting each sub-agent to its designated permissions helps prevent excessive privileges and unintended access to resources associated with other sub-agents.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="limitations-of-existing-oauth-mechanisms-and-proposed-approach">
+<section id="section-1.3">
+        <h3 id="name-limitations-of-existing-oau">
+<a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-limitations-of-existing-oau" class="section-name selfRef">Limitations of Existing OAuth Mechanisms and Proposed Approach</a>
+        </h3>
+<p id="section-1.3-1">While the existing OAuth 2.0 protocol and its extensions provide a foundation for authorization, they do not define a standardized mechanism that satisfies both of the above requirements simultaneously.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.3-2"><strong>(1) OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>:</strong>  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-agent collaboration scenario, if each sub-agent independently initiates its own authorization flow, this may result in repeated user interactions, increased end-to-end latency, user fatigue, and potential interruptions to task execution when the user is unavailable.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
+<p id="section-1.3-3"><strong>(2) OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>:</strong> Token Exchange defines a delegation mechanism and introduces the <code>may_act</code> claim to authorize an actor to act on behalf of a subject. However, the token-level <code>may_act</code> claim only determines who is authorized to act. It does not specify which subset of permissions is delegated to this actor. Consequently, the <code>may_act</code> claim alone is insufficient to enforce permission isolation among multiple delegates.<a href="#section-1.3-3" class="pilcrow">¶</a></p>
+<p id="section-1.3-4"><strong>(3) OAuth 2.0 Rich Authorization Request (RAR) <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>:</strong> RAR introduces the <code>authorization_details</code> parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.<a href="#section-1.3-4" class="pilcrow">¶</a></p>
+<p id="section-1.3-5">To bridge this gap, this document combines RAR and Token Exchange by introducing a <code>may_act</code> field within `each authorization<em>**</em> details object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then responds this request with a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="conventions-and-definitions">
@@ -1893,7 +1931,8 @@ svg {
 1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements- PR #3
 2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens- PR #5
 3. Clarify Sub Client Additional Authorization during Task Excution PR #6
-4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow PR #7<a href="#section-6-2" class="pilcrow">¶</a></p>
+4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow PR #7
+5. Specify error responses for Batch Token usage and token exchange PR #8<a href="#section-6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
@@ -1956,6 +1995,18 @@ svg {
         <dd>
 <span class="refTitle">"Agent2Agent (A2A) Protocol Specification (Release Candidate v1.0)"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.com/a2aproject/A2A/blob/v1.0.0/docs/specification.md">https://github.com/a2aproject/A2A/blob/v1.0.0/docs/specification.md</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="AUTOGEN">[AUTOGEN]</dt>
+        <dd>
+<span class="refTitle">"Magentic-One"</span>, <span>n.d.</span>, <span>&lt;<a href="https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/magentic-one.html">https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/magentic-one.html</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps">[I-D.cea-list-vaultys-oauth-agent-deleg-reqs-gaps]</dt>
+        <dd>
+<span class="refAuthor">Abdallah, R.</span>, <span class="refAuthor">Thoorens, F.</span>, <span class="refAuthor">Boitier, W.</span>, <span class="refAuthor">Williamson, J.</span>, and <span class="refAuthor">S. Souihi</span>, <span class="refTitle">"Delegation for Agentic AI in OAuth-Based Architectures: Requirements and Gap Analysis"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-cea-list-vaultys-oauth-agent-deleg-reqs-gaps-00</span>, <time datetime="2026-11-25" class="refDate">25 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-cea-list-vaultys-oauth-agent-deleg-reqs-gaps-00">https://datatracker.ietf.org/doc/html/draft-cea-list-vaultys-oauth-agent-deleg-reqs-gaps-00</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-agentproto-usecases-requirements">[I-D.ietf-agentproto-usecases-requirements]</dt>
+        <dd>
+<span class="refAuthor">Reddy.K, T.</span>, <span class="refAuthor">Sarker, Z.</span>, and <span class="refAuthor">K. Yao</span>, <span class="refTitle">"Agentic AI Use Cases and Requirements"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-agentproto-usecases-requirements-01</span>, <time datetime="2026-12-08" class="refDate">8 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-agentproto-usecases-requirements-01">https://datatracker.ietf.org/doc/html/draft-ietf-agentproto-usecases-requirements-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="I-D.ietf-oauth-identity-assertion-authz-grant">[I-D.ietf-oauth-identity-assertion-authz-grant]</dt>
         <dd>
 <span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-assertion-authz-grant-06</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06</a>&gt;</span>. </dd>
@@ -1966,11 +2017,11 @@ svg {
 <dd class="break"></dd>
 <dt id="I-D.ietf-oauth-status-list">[I-D.ietf-oauth-status-list]</dt>
         <dd>
-<span class="refAuthor">Looker, T.</span>, <span class="refAuthor">Bastian, P.</span>, and <span class="refAuthor">C. Bormann</span>, <span class="refTitle">"Token Status List (TSL)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-status-list-21</span>, <time datetime="2026-06-21" class="refDate">21 June 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21</a>&gt;</span>. </dd>
+<span class="refAuthor">Looker, T.</span>, <span class="refAuthor">Bastian, P.</span>, and <span class="refAuthor">C. Bormann</span>, <span class="refTitle">"Token Status List (TSL)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-status-list-22</span>, <time datetime="2026-12-15" class="refDate">15 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-22">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-22</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-wimse-http-signature">[I-D.ietf-wimse-http-signature]</dt>
         <dd>
-<span class="refAuthor">Salowey, J. A.</span> and <span class="refAuthor">Y. Sheffer</span>, <span class="refTitle">"WIMSE Workload-to-Workload Authentication with HTTP Signatures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-http-signature-08</span>, <time datetime="2026-10-20" class="refDate">20 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-08">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-08</a>&gt;</span>. </dd>
+<span class="refAuthor">Salowey, J. A.</span> and <span class="refAuthor">Y. Sheffer</span>, <span class="refTitle">"WIMSE Workload-to-Workload Authentication with HTTP Signatures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-http-signature-09</span>, <time datetime="2026-11-20" class="refDate">20 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-09">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-http-signature-09</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-wimse-mutual-tls">[I-D.ietf-wimse-mutual-tls]</dt>
         <dd>
@@ -1979,6 +2030,18 @@ svg {
 <dt id="I-D.ietf-wimse-wpt">[I-D.ietf-wimse-wpt]</dt>
         <dd>
 <span class="refAuthor">Campbell, B.</span> and <span class="refAuthor">A. Schwenkschuster</span>, <span class="refTitle">"WIMSE Workload Proof Token"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-wpt-02</span>, <time datetime="2026-08-27" class="refDate">27 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-wpt-02">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-wpt-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="KEYCARD">[KEYCARD]</dt>
+        <dd>
+<span class="refTitle">"Announcing Keycard for Multi-Agent Apps"</span>, <span>n.d.</span>, <span>&lt;<a href="https://www.keycard.ai/blog/announcing-keycard-for-multi-agent-apps/">https://www.keycard.ai/blog/announcing-keycard-for-multi-agent-apps/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="LANGCHAIN">[LANGCHAIN]</dt>
+        <dd>
+<span class="refTitle">"Build a personal assistant with subagents"</span>, <span>n.d.</span>, <span>&lt;<a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant">https://docs.langchain.com/oss/python/langchain/multi-agent/subagents-personal-assistant</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OPENAI-AGENTS">[OPENAI-AGENTS]</dt>
+        <dd>
+<span class="refTitle">"Agent orchestration"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openai.github.io/openai-agents-python/multi_agent/">https://openai.github.io/openai-agents-python/multi_agent/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="SSF">[SSF]</dt>
       <dd>
