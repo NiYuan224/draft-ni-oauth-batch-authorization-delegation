@@ -1,5 +1,7 @@
 ---
 title: "OAuth 2.0 Batch Authorization with Agent-Specific Permissions"
+abbrev: "Batch Authorization and Delegation"
+
 category: info
 
 docname: draft-ni-oauth-batch-authorization-delegation-latest
@@ -14,7 +16,7 @@ keyword:
   - Rich Authorization Request
   - Token Exchange
   - Identity Chaining
-  - Batch Authorization Delegation
+  - Batch Authorization and Delegation
 
 venue:
 #  group: WG
@@ -134,7 +136,7 @@ Leader-Client:  The entity responsible for coordinating tasks and requesting per
 
 Sub-Client:  The entity that is subordinate to the Leader-Client and redeem access tokens to Resource Servers (RS) to perform specific sub-tasks. The Sub-Client exchanges the received Batch Token for a downscoped access token with partial privileges. Sub-clients could be sub-agents and microservices.
 
-Batch Authorization Delegation: A mechanism proposed in this document that a Leader-Client requests permissions in a batch and delegates them to its subordinate Sub-Clients.
+Batch Authorization and Delegation: A mechanism in which a Leader-Client requests permissions for multiple Sub-Clients in a single authorization request and delegates to each Sub-Client only the permissions approved for it.
 
 Authorization Item: An authorization item defines one permission per one corresponding designated actor. There may be multiple Authorization Items within one `authorization_details`, which is later encapsulated in the rich authorization request and associated with the issued Batch Token.
 
@@ -144,9 +146,9 @@ Designated Actor: The `may_act` field within an authorization item that specifie
 
 Downscoped Token: The access token issued to a Sub-Client as a result of token exchange, which is to be used at the RS to access protected resources. It contains only a subset of authorization items whose designated actors match the requesting Sub-Client's identity.
 
-# Batch Authorization Delegation {#basic}
+# Batch Authorization and Delegation {#basic}
 
-This document specifies a mechanism combining OAuth RAR {{RFC9396}} and Token Exchange {{RFC8693}} to achieve Batch Authorization Delegation.
+This document specifies a mechanism combining OAuth RAR {{RFC9396}} and Token Exchange {{RFC8693}} to achieve Batch Authorization and Delegation.
 
 The Leader-Client sends a rich authorization request with multiple authorization items to the AS. Each authorization item not only describes the required permission but also declares the Sub-Client to which the permission can be delegated to via designated actors. Upon user confirmation, the AS issues a Batch Token to the Leader-Client, which is associated with the authorization items confirmed by the user. The Leader-Client distributes the Batch Token to Sub-Clients.
 
@@ -156,7 +158,7 @@ Such a mechanism enables the Leader-Client to perform a one-time batch authoriza
 
 ## Overview
 
-Figure 1 shows the flow of Batch Authorization Delegation. Note that a Leader-Client MAY coordinate several Sub-Clients. For simplicity, only one Sub-Client is shown in Figure 1.
+Figure 1 shows the flow of Batch Authorization and Delegation. Note that a Leader-Client MAY coordinate several Sub-Clients. For simplicity, only one Sub-Client is shown in Figure 1.
 
 ~~~
 +----++-------------+    +----+      +----------++----+
@@ -194,7 +196,7 @@ Figure 1 shows the flow of Batch Authorization Delegation. Note that a Leader-Cl
   |          |              |              |        |
 ~~~
 
-*Figure 1: Batch Authorization Delegation Flow*
+*Figure 1: Batch Authorization and Delegation Flow*
 
 (1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in {{RFC9396}}, e.g., `type`, `actions`, `locations`, etc.) and a designated actor that uses the `may_act` field. to designate which Sub-Client is authorized for the permission.
 
@@ -480,19 +482,19 @@ If the Sub-Client needs additional permissions to access a resource during task 
 
 # Derivative Scenarios
 
-Until now, the main procedures of the Batch Authorization Delegation is done. There are some more derivative scenarios with detailed additional steps and considerations, including:
+UntThis section describes two deployment scenarios for Batch Authorization and Delegation, including:
 
-* Single-Domain Batch Authorization Delegation: The user, Leader-Client, and Sub-Clients all reside within the same trust domain managed by a single AS.
+* Single-Domain Batch Authorization and Delegation: The user, Leader-Client, and Sub-Clients all reside within the same trust domain managed by a single AS.
 
-* Batch Authorization Delegation with Cross-Domain Sub-Clients: The user and Leader-Client belong to the same trust domain, but Sub-Clients reside in one or more other trust domains, each managed by its own AS.
+* Batch Authorization and Delegation with Cross-Domain Sub-Clients: The user and Leader-Client belong to the same trust domain, but Sub-Clients reside in one or more other trust domains, each managed by its own AS.
 
-## Single-Domain Batch Authorization Delegation
+## Single-Domain Batch Authorization and Delegation
 In this case, the workflow and the examples are already given in {{basic}} Figures. 1-6.
 
-## Batch Authorization Delegation with Cross-Domain Sub-Clients
+## Batch Authorization and Delegation with Cross-Domain Sub-Clients
 
 ### Workflow
-The workflow in this case is a combination of Batch Authorization Delegation and identity chaining {{RFC10092}}.
+The workflow in this case combines Batch Authorization and Delegation with Identity Chaining {{RFC10092}}.
 
 
 Since the Sub-Client and Leader-Client reside in different trust domains, the Leader-Client in Domain A requests JWT Authorization Grants (JAGs) from the AS in Domain A via token exchange. The AS in Domain A inspects both the `may_act.aud` and `may_act.sub` fields of each authorization item, filters and splits the authorization items to generate an actor-specific JAG for each designated Sub-Client.
@@ -547,7 +549,7 @@ Taking the Sub-Client in Domain B as an example, the Leader-Client then presents
     |            |               |       |            +---------->
     |            |               |       |            |          |
 ~~~
-*Figure 7: Batch Authorization Delegation with Cross-Domain Sub-Clients*
+*Figure 7: Batch Authorization and Delegation with Cross-Domain Sub-Clients*
 
 Steps (1)-(4) are the same as in Figure 1.
 
