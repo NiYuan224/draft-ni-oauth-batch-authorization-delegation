@@ -674,7 +674,7 @@ This document has no IANA actions.
 
 TODO acknowledge.
 
-# Changes since -00
+Changes since -00
 
 1. Clarify Sub-Client identity verification during token exchange and limit the lifetime of Downscoped Tokens – PR #3 and #7.
 2. Introduce `batch_id` to associate the Batch Token with its derived Downscoped Tokens – PR #5.
