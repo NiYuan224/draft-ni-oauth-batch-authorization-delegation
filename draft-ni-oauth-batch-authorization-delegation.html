@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
-<title>Batch Authorization Delegation</title>
+<title>OAuth 2.0 Batch Authorization with Agent-Specific Permissions</title>
 <meta content="Yuan Ni" name="author">
 <meta content="Chunchi Peter Liu" name="author">
 <meta content="
-       This document describes a mechanism for Batch Authorization Delegation, which enables a batch of fine‑grained, actor‑bound permissions in a single request and securely delegates them to multiple collaborating actors. 
+       This document defines an OAuth 2.0 mechanism that allows an orchestrator to request permissions for multiple sub-agents in a single authorization request. The user can approve all or a subset of these permissions in one interaction. The mechanism extends Rich Authorization Requests (RAR) to specify the intended sub-agent for each permission and uses Token Exchange to ensure that each sub-agent obtains only the permissions approved for it. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="Rich Authorization Request" name="keyword">
@@ -1045,7 +1045,7 @@ svg {
 <table class="ears">
 <thead><tr>
 <td class="left">Internet-Draft</td>
-<td class="center">Batch Authorization Delegation</td>
+<td class="center">OAuth 2.0 Batch Authorization with Agent</td>
 <td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
@@ -1082,10 +1082,10 @@ svg {
 </dd>
 </dl>
 </div>
-<h1 id="title">Batch Authorization Delegation</h1>
+<h1 id="title">OAuth 2.0 Batch Authorization with Agent-Specific Permissions</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document describes a mechanism for Batch Authorization Delegation, which enables a batch of fine‑grained, actor‑bound permissions in a single request and securely delegates them to multiple collaborating actors.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document defines an OAuth 2.0 mechanism that allows an orchestrator to request permissions for multiple sub-agents in a single authorization request. The user can approve all or a subset of these permissions in one interaction. The mechanism extends Rich Authorization Requests (RAR) to specify the intended sub-agent for each permission and uses Token Exchange to ensure that each sub-agent obtains only the permissions approved for it.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1302,7 +1302,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <p id="section-1.3-2"><strong>(1) OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>:</strong>  The OAuth 2.0 authorization framework enables a client to obtain limited access to protected resources on behalf of a resource owner. However, in a multi-agent collaboration scenario, if each sub-agent independently initiates its own authorization flow, this may result in repeated user interactions, increased end-to-end latency, user fatigue, and potential interruptions to task execution when the user is unavailable.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
 <p id="section-1.3-3"><strong>(2) OAuth 2.0 Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span>:</strong> Token Exchange defines a delegation mechanism and introduces the <code>may_act</code> claim to authorize an actor to act on behalf of a subject. However, the token-level <code>may_act</code> claim only determines who is authorized to act. It does not specify which subset of permissions is delegated to this actor. Consequently, the <code>may_act</code> claim alone is insufficient to enforce permission isolation among multiple delegates.<a href="#section-1.3-3" class="pilcrow">¶</a></p>
 <p id="section-1.3-4"><strong>(3) OAuth 2.0 Rich Authorization Request (RAR) <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>:</strong> RAR introduces the <code>authorization_details</code> parameter to allow clients to express their fine-grained authorization requirements using JSON structures. This parameter allows several fine-grained permissions to be included in a single authorization request, as well as in the issued access token. However, RAR does not currently specify which delegate is authorized to exercise each permission and therefore cannot ensure permission isolation.<a href="#section-1.3-4" class="pilcrow">¶</a></p>
-<p id="section-1.3-5">To bridge this gap, this document combines RAR and Token Exchange by introducing a <code>may_act</code> field within `each authorization<em>**</em> details object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then responds this request with a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
+<p id="section-1.3-5">To bridge this gap, this document combines RAR and Token Exchange by introducing a <code>may_act</code> field within each <code>authorization_details</code> object. This enables an orchestrator to request permissions for multiple sub-agents in a single authorization request, specifying the intended delegate for each permission. The Authorization Server (AS) then issues a Batch Token, which contains the approved permissions and their corresponding designated actors. When a sub-agent performs a token exchange using the Batch Token, the AS applies a downscoping strategy, granting only the permissions assigned to that sub-agent. This enables batch authorization in a single user interaction while ensuring permission isolation among sub-agents.<a href="#section-1.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1927,13 +1927,6 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
 <p id="section-6-1">This document has no IANA actions.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">Changes since -00:
-1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
-2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
-3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
-4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
-5. Specify error responses for Batch Token usage and token exchange - PR #8
-6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9<a href="#section-6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
@@ -2059,6 +2052,13 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
 <p id="appendix-A-1">TODO acknowledge.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">Changes since -00:
+1. Clarify Token Exchange Processing Rules and Token Lifetime Requirements - PR #3
+2. Introduce a Batch Authorization Identifier to Link the Batch Token and Derived Downscoped Tokens - PR #5
+3. Clarify Sub Client Additional Authorization during Task Execution - PR #6
+4. Clarify how the designated Sub-Client is identified and verified in the cross-domain flow - PR #7
+5. Specify error responses for Batch Token usage and token exchange - PR #8
+6. Revise the Introduction to clarify motivating use cases, authorization requirements – PR #9<a href="#appendix-A-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
