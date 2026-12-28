@@ -281,7 +281,7 @@ Table of Contents
 
    The Sub-Client initiates a token exchange request to the AS.  The AS
    verifies the Sub-Client's identity against the Designated Actors
-   associated with the Batch Token, and then filters out one or more
+   associated with the Batch Token, and then selects one or more
    authorization items corresponding to this specific Sub-Client.  Then
    the AS generates a Downscoped Token containing only the permissions
    from the filtered authorization items.
@@ -337,7 +337,7 @@ Table of Contents
    multiple authorization items to the AS.  Each authorization item
    includes a fine-grained permission (described by several fields
    defined in [RFC9396], e.g., type, actions, locations, etc.) and a
-   designated actor that uses the may_act field. to designate which Sub-
+   designated actor that uses a may_act field to designate which Sub-
    Client is authorized for the permission.
 
    (2) After receiving the rich authorization request, the AS presents
@@ -448,7 +448,7 @@ Table of Contents
 
 3.2.2.  Requesting and Issuing a Batch Token
 
-   The lead-client sends an authorization request that contains
+   The Lead-Client sends an authorization request that contains
    authorization_details with may_act fields to the AS.  The AS MUST ask
    the user for consent to the requested authorization items.  The
    general processing rules of the AS defined in [RFC9396] apply, with
@@ -760,7 +760,7 @@ Table of Contents
 
 4.  Derivative Scenarios
 
-   UntThis section describes two deployment scenarios for Batch
+   This section describes two deployment scenarios for Batch
    Authorization and Delegation, including:
 
    *  Single-Domain Batch Authorization and Delegation: The user,

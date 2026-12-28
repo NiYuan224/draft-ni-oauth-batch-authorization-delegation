@@ -1327,7 +1327,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
       </h2>
 <p id="section-3-1">This document specifies a mechanism combining OAuth RAR <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> and Token Exchange <span>[<a href="#RFC8693" class="cite xref">RFC8693</a>]</span> to achieve Batch Authorization and Delegation.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <p id="section-3-2">The Leader-Client sends a rich authorization request with multiple authorization items to the AS. Each authorization item not only describes the required permission but also declares the Sub-Client to which the permission can be delegated to via designated actors. Upon user confirmation, the AS issues a Batch Token to the Leader-Client, which is associated with the authorization items confirmed by the user. The Leader-Client distributes the Batch Token to Sub-Clients.<a href="#section-3-2" class="pilcrow">¶</a></p>
-<p id="section-3-3">The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors associated with the Batch Token, and then filters out one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-3">The Sub-Client initiates a token exchange request to the AS. The AS verifies the Sub-Client's identity against the Designated Actors associated with the Batch Token, and then selects one or more authorization items corresponding to this specific Sub-Client. Then the AS generates a Downscoped Token containing only the permissions from the filtered authorization items.<a href="#section-3-3" class="pilcrow">¶</a></p>
 <p id="section-3-4">Such a mechanism enables the Leader-Client to perform a one-time batch authorization as well as ensuring each Sub-Client obtains an access token containing only the permissions it requires, thereby realizing both efficiency and security.<a href="#section-3-4" class="pilcrow">¶</a></p>
 <div id="overview">
 <section id="section-3.1">
@@ -1373,7 +1373,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
 </pre><a href="#section-3.1-2" class="pilcrow">¶</a>
 </div>
 <p id="section-3.1-3"><em>Figure 1: Batch Authorization and Delegation Flow</em><a href="#section-3.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.1-4">(1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, e.g., <code>type</code>, <code>actions</code>, <code>locations</code>, etc.) and a designated actor that uses the <code>may_act</code> field. to designate which Sub-Client is authorized for the permission.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">(1) The Leader-Client sends a rich authorization request containing multiple authorization items to the AS. Each authorization item includes a fine-grained permission (described by several fields defined in <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span>, e.g., <code>type</code>, <code>actions</code>, <code>locations</code>, etc.) and a designated actor that uses a <code>may_act</code> field to designate which Sub-Client is authorized for the permission.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
 <p id="section-3.1-5">(2) After receiving the rich authorization request, the AS presents all authorization items in the request to the user for consent.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
 <p id="section-3.1-6">(3) The user confirms all or some of the authorization items and sends the result back to the AS.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
 <p id="section-3.1-7">(4) The AS generates a Batch Token associated with the authorization items confirmed by the user and issues it to the Leader-Client.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
@@ -1443,7 +1443,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
           <h4 id="name-requesting-and-issuing-a-ba">
 <a href="#section-3.2.2" class="section-number selfRef">3.2.2. </a><a href="#name-requesting-and-issuing-a-ba" class="section-name selfRef">Requesting and Issuing a Batch Token</a>
           </h4>
-<p id="section-3.2.2-1">The lead-client sends an authorization request that contains <code>authorization_details</code> with <code>may_act</code> fields to the AS. The AS MUST ask the user for consent to the requested authorization items. The general processing rules of the AS defined in <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> apply, with the following extensions:<a href="#section-3.2.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2.2-1">The Lead-Client sends an authorization request that contains <code>authorization_details</code> with <code>may_act</code> fields to the AS. The AS MUST ask the user for consent to the requested authorization items. The general processing rules of the AS defined in <span>[<a href="#RFC9396" class="cite xref">RFC9396</a>]</span> apply, with the following extensions:<a href="#section-3.2.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-3.2.2-2.1">
               <p id="section-3.2.2-2.1.1">The AS MUST validate that the Sub-Client identified in the <code>may_act.sub</code> field is known. If the <code>may_act.aud</code> field is present, the AS MUST validate that the target AS is reachable and trusted according to local policies.<a href="#section-3.2.2-2.1.1" class="pilcrow">¶</a></p>
@@ -1694,7 +1694,7 @@ As described in Section 4.2.3 of <span>[<a href="#I-D.ietf-agentproto-usecases-r
       <h2 id="name-derivative-scenarios">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-derivative-scenarios" class="section-name selfRef">Derivative Scenarios</a>
       </h2>
-<p id="section-4-1">UntThis section describes two deployment scenarios for Batch Authorization and Delegation, including:<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">This section describes two deployment scenarios for Batch Authorization and Delegation, including:<a href="#section-4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4-2.1">
           <p id="section-4-2.1.1">Single-Domain Batch Authorization and Delegation: The user, Leader-Client, and Sub-Clients all reside within the same trust domain managed by a single AS.<a href="#section-4-2.1.1" class="pilcrow">¶</a></p>
