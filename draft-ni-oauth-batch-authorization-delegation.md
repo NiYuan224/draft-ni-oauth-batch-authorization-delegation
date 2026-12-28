@@ -226,7 +226,7 @@ This mechanism offers two key advantages.
 
 In {{RFC8693}}, the may_act is a top-level claim, which makes a statement of one party is authorized to become the actor and act on behalf of another party. It is an entity-level delegation, without further distinguishing the permission subsets.
 
-In contrast, this document leverages `authorization_details` defined in {{RFC9396}} to describe multiple authorization items, each of which contains a permission and a nested `may_act` field serving as a designated actor. This helps to define who is authorized to perform which permission, thus changing the entity-level delegation into an item-level delegation. 
+In contrast, this document leverages `authorization_details` defined in {{RFC9396}} to describe multiple authorization items, each of which contains a permission and a nested `may_act` field serving as a designated actor. This helps to define who is authorized to perform which permission, thus changing the entity-level delegation into an item-level delegation.
 
 **may_act**<br>
 **REQUIRED.** A JSON object that identifies the specific Sub-Client authorized to exercise the permission.
