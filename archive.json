@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-17T07:02:03.448717+00:00",
+  "timestamp": "2026-12-29T06:20:44.719325+00:00",
   "repo": "NiYuan224/draft-ni-oauth-batch-authorization-delegation",
   "labels": [
     {
@@ -80,6 +80,22 @@
       "createdAt": "2026-10-25T12:59:39Z",
       "updatedAt": "2026-11-05T09:14:12Z",
       "closedAt": "2026-11-05T09:14:12Z",
+      "comments": []
+    },
+    {
+      "number": 10,
+      "id": "I_kwDOS4b4z88AAAABtLWO7Q",
+      "title": "Prevent Authorization Information Disclosure Among Sub-Clients",
+      "url": "https://github.com/NiYuan224/draft-ni-oauth-batch-authorization-delegation/issues/10",
+      "state": "CLOSED",
+      "author": "NiYuan224",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "The current draft requires the Batch Token to be a JWT access token. Since the same Batch Token is distributed to multiple Sub-Clients, a signed but unencrypted JWT may expose the identities, requested resources, and permissions of other Sub-Clients.\n\nAlthough the AS enforces permission isolation during token exchange, the confidentiality of authorization information among Sub-Clients should also be considered.\nProposed Changes\n- Allow both JWT and opaque Batch Tokens.\n- Update the corresponding token exchange and validation rules.\n- Add confidentiality considerations following Section 6 of RFC 9068.",
+      "createdAt": "2026-12-28T07:48:01Z",
+      "updatedAt": "2026-12-28T07:51:57Z",
+      "closedAt": "2026-12-28T07:51:57Z",
       "comments": []
     }
   ],
@@ -275,6 +291,62 @@
       "mergedBy": "NiYuan224",
       "mergeCommit": {
         "oid": "d1022eea1fb357b66c77eb24220c6c429387a82c"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 9,
+      "id": "PR_kwDOS4b4z88AAAABawOA7g",
+      "title": "Clarify the motivation and requirements for batch authorization delegation",
+      "url": "https://github.com/NiYuan224/draft-ni-oauth-batch-authorization-delegation/pull/9",
+      "state": "MERGED",
+      "author": "NiYuan224",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "This PR revises the Introduction to:\n\n- Expand motivating use cases with industry and IETF examples.\n- Clarify the requirements for batch authorization and permission isolation.\n\nNo changes to the protocol design.",
+      "createdAt": "2026-12-28T03:52:39Z",
+      "updatedAt": "2026-12-28T03:53:29Z",
+      "baseRepository": "NiYuan224/draft-ni-oauth-batch-authorization-delegation",
+      "baseRefName": "main",
+      "baseRefOid": "80df64b429169308a7e0d932fec4481c062d4859",
+      "headRepository": "NiYuan224/draft-ni-oauth-batch-authorization-delegation",
+      "headRefName": "NiYuan224-patch-1",
+      "headRefOid": "fb374f3ebbcf356ca73ba9b05b3eddd18208497a",
+      "closedAt": "2026-12-28T03:53:29Z",
+      "mergedAt": "2026-12-28T03:53:29Z",
+      "mergedBy": "NiYuan224",
+      "mergeCommit": {
+        "oid": "3723931aafc13dae3eebcfad96e5dcfdbc8908c7"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 11,
+      "id": "PR_kwDOS4b4z88AAAABazJ9fQ",
+      "title": "Support Opaque Batch Tokens and Address Authorization Information Disclosure",
+      "url": "https://github.com/NiYuan224/draft-ni-oauth-batch-authorization-delegation/pull/11",
+      "state": "MERGED",
+      "author": "NiYuan224",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "This PR addresses the risk of authorization information disclosure among Sub-Clients sharing the same Batch Token.\n\nThe main changes include:\n\n- Allow both JWT and opaque Batch Tokens.\n- Update the `subject_token_type` and Batch Token validation rules.\n- Clarify how the AS retrieves authorization items for different token formats.\n- Add confidentiality considerations for Batch Tokens in accordance with Section 6 of RFC 9068.\n\nCloses #10",
+      "createdAt": "2026-12-28T07:49:11Z",
+      "updatedAt": "2026-12-28T07:51:56Z",
+      "baseRepository": "NiYuan224/draft-ni-oauth-batch-authorization-delegation",
+      "baseRefName": "main",
+      "baseRefOid": "231aea75cc6565810a8035008c792bb974f405da",
+      "headRepository": "NiYuan224/draft-ni-oauth-batch-authorization-delegation",
+      "headRefName": "NiYuan224-patch-2",
+      "headRefOid": "55984652c795b4905f91db1105f0d2d707fdaec4",
+      "closedAt": "2026-12-28T07:51:56Z",
+      "mergedAt": "2026-12-28T07:51:56Z",
+      "mergedBy": "NiYuan224",
+      "mergeCommit": {
+        "oid": "a567be3f9b1d42c4464d6bc759eda64de9087233"
       },
       "comments": [],
       "reviews": []
